@@ -162,6 +162,8 @@ img { display: block; max-width: 100%; }
 
 /* ====== Form elements ====== */
 input[type="text"],
+input[type="email"],
+input[type="password"],
 input[type="date"],
 input[type="time"],
 input[type="number"],

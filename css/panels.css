@@ -686,6 +686,37 @@
 .auth-form {
   display: flex;
   flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.auth-form input[type="text"],
+.auth-form input[type="email"],
+.auth-form input[type="password"] {
+  text-align: left;
+  font-size: var(--fs-sm) !important;
+  margin-bottom: 0;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--clr-bg);
+  border: 1.5px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  color: var(--clr-text);
+  width: 100%;
+}
+
+.auth-form input[type="text"]:focus,
+.auth-form input[type="email"]:focus,
+.auth-form input[type="password"]:focus {
+  border-color: var(--clr-primary);
+  box-shadow: 0 0 0 3px var(--clr-primary-glow);
+  outline: none;
+}
+
+.auth-form input::placeholder {
+  color: var(--clr-text-muted);
+}
+
+.auth-form .submit-btn {
+  margin-top: var(--sp-2);
 }
 
 .auth-toggle {
