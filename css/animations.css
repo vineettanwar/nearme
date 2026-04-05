@@ -1,0 +1,142 @@
+/* ============================================================
+   NearMe — Animations & Micro-interactions
+   ============================================================ */
+
+/* ====== Page entrance ====== */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+#top-bar {
+  animation: fadeUp var(--duration-slow) var(--ease-out);
+}
+
+#map-controls {
+  animation: fadeUp var(--duration-slow) var(--ease-out) 100ms backwards;
+}
+
+#activity-count {
+  animation: fadeUp var(--duration-slow) var(--ease-out) 200ms backwards;
+}
+
+/* ====== Marker appear ====== */
+@keyframes markerDrop {
+  0%   { opacity: 0; transform: translateY(-30px) scale(0.7); }
+  60%  { opacity: 1; transform: translateY(4px) scale(1.05); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.marker-appear {
+  animation: markerDrop 0.5s var(--ease-spring);
+}
+
+/* ====== Skeleton loading ====== */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--clr-bg) 25%,
+    var(--clr-bg-elevated) 50%,
+    var(--clr-bg) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+
+/* ====== Ripple effect ====== */
+.ripple {
+  position: relative;
+  overflow: hidden;
+}
+
+.ripple::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,0.15) 10%, transparent 10.01%);
+  background-repeat: no-repeat;
+  background-position: 50%;
+  transform: scale(10);
+  opacity: 0;
+  transition: transform 0.5s, opacity 0.5s;
+}
+
+.ripple:active::after {
+  transform: scale(0);
+  opacity: 1;
+  transition: 0s;
+}
+
+/* ====== Pulse glow on important items ====== */
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 5px var(--clr-primary-glow); }
+  50%      { box-shadow: 0 0 20px var(--clr-primary-glow); }
+}
+
+/* ====== Stagger for list items ====== */
+.stagger-1 { animation-delay: 50ms; }
+.stagger-2 { animation-delay: 100ms; }
+.stagger-3 { animation-delay: 150ms; }
+.stagger-4 { animation-delay: 200ms; }
+.stagger-5 { animation-delay: 250ms; }
+.stagger-6 { animation-delay: 300ms; }
+.stagger-7 { animation-delay: 350ms; }
+.stagger-8 { animation-delay: 400ms; }
+
+/* ====== Number counter ====== */
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.count-animate {
+  animation: countUp var(--duration-normal) var(--ease-spring);
+}
+
+/* ====== Map loading overlay ====== */
+@keyframes mapFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.leaflet-tile-pane {
+  animation: mapFadeIn 0.6s ease-out;
+}
+
+/* ====== Responsive ====== */
+@media (min-width: 768px) {
+  .slide-panel {
+    left: 50%;
+    transform: translateX(-50%) translateY(100%);
+    max-width: 480px;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  }
+
+  .slide-panel.open {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  #map-controls {
+    right: var(--sp-8);
+    bottom: 120px;
+  }
+
+  #activity-count {
+    bottom: var(--sp-8);
+  }
+}

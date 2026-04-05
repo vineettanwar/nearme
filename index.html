@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NearMe — Discover Activities Around You</title>
+  <meta name="description" content="Find and host local activities near you. Discover sports, music, food, gaming and more on an interactive map.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/index.css">
+  <link rel="stylesheet" href="/css/map.css">
+  <link rel="stylesheet" href="/css/panels.css">
+  <link rel="stylesheet" href="/css/animations.css">
+</head>
+<body>
+  <!-- ===== MAP ===== -->
+  <div id="map"></div>
+
+  <!-- ===== TOP BAR ===== -->
+  <header id="top-bar">
+    <div class="top-bar-inner">
+      <div class="logo" id="logo">
+        <span class="logo-dot"></span>
+        <span class="logo-text">NearMe</span>
+      </div>
+      <div class="search-wrapper">
+        <span class="search-icon-wrap"></span>
+        <input type="text" id="search-input" placeholder="Search activities..." autocomplete="off">
+        <button id="search-clear" class="search-clear hidden" aria-label="Clear search">&times;</button>
+      </div>
+      <button id="btn-user" class="avatar-btn" title="Profile">
+        <span id="user-initial">?</span>
+      </button>
+    </div>
+    <div class="filter-bar">
+      <div class="filter-chips" id="filter-chips"></div>
+      <div class="time-filter" id="time-filter">
+        <button class="time-chip active" data-time="all">All</button>
+        <button class="time-chip" data-time="today">Today</button>
+        <button class="time-chip" data-time="week">This Week</button>
+      </div>
+    </div>
+    <div class="range-bar" id="range-bar">
+      <div class="range-label">
+        <span class="range-icon">📏</span>
+        <span>Distance</span>
+      </div>
+      <div class="range-slider-wrap">
+        <input type="range" id="range-slider" min="0.5" max="25" step="0.5" value="25">
+        <div class="range-track-fill" id="range-track-fill"></div>
+      </div>
+      <span class="range-value" id="range-value">25 km</span>
+      <button class="range-reset" id="range-reset" title="Show all">✕</button>
+    </div>
+  </header>
+
+  <!-- ===== MAP CONTROLS ===== -->
+  <div id="map-controls">
+    <button id="btn-locate" class="map-ctrl-btn" title="My Location" aria-label="Center on my location"></button>
+    <button id="btn-create" class="map-ctrl-btn create-btn" title="Create Activity" aria-label="Create new activity"></button>
+  </div>
+
+  <!-- ===== ACTIVITY COUNT ===== -->
+  <div id="activity-count">
+    <span id="count-number">0</span> activities nearby
+  </div>
+
+  <!-- ===== OVERLAY ===== -->
+  <div id="overlay" class="hidden"></div>
+
+  <!-- ===== CREATE PANEL ===== -->
+  <div id="create-panel" class="slide-panel hidden">
+    <div class="panel-handle"></div>
+    <div class="panel-header">
+      <h2>Create Activity</h2>
+      <button class="panel-close-btn" data-close="create-panel" aria-label="Close">&times;</button>
+    </div>
+    <div class="panel-body">
+      <form id="create-form" novalidate>
+        <div class="form-group">
+          <label>Category</label>
+          <div class="category-grid" id="category-select"></div>
+        </div>
+        <div class="form-group">
+          <label for="activity-title">Title</label>
+          <input type="text" id="activity-title" placeholder="What's the activity?" required maxlength="60">
+        </div>
+        <div class="form-group">
+          <label for="activity-desc">Description</label>
+          <textarea id="activity-desc" placeholder="Tell people what to expect..." rows="3" maxlength="500"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="activity-date">Date</label>
+            <input type="date" id="activity-date" required>
+          </div>
+          <div class="form-group">
+            <label for="activity-time">Time</label>
+            <input type="time" id="activity-time" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="activity-max">Max Participants <span class="optional">(optional)</span></label>
+          <input type="number" id="activity-max" placeholder="No limit" min="2" max="500">
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <div class="location-options">
+            <button type="button" id="btn-use-location" class="location-btn">
+              <span class="loc-icon">◎</span> Use my location
+            </button>
+            <button type="button" id="btn-pick-map" class="location-btn">
+              <span class="loc-icon">📍</span> Pick on map
+            </button>
+          </div>
+          <div class="address-search-group">
+            <label for="address-input">Or search an address</label>
+            <div class="address-input-wrap">
+              <span class="address-search-icon">🔍</span>
+              <input type="text" id="address-input" placeholder="Search for a place or address..." autocomplete="off">
+              <button type="button" id="address-clear" class="address-clear hidden" aria-label="Clear">&times;</button>
+            </div>
+            <div id="address-suggestions" class="address-suggestions hidden"></div>
+          </div>
+          <p id="location-preview" class="location-preview hidden"></p>
+        </div>
+        <button type="submit" id="btn-submit-activity" class="submit-btn" disabled>Create Activity</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== DETAIL PANEL ===== -->
+  <div id="detail-panel" class="slide-panel hidden">
+    <div class="panel-handle"></div>
+    <div class="detail-hero" id="detail-hero">
+      <button class="panel-close-btn detail-close-btn" data-close="detail-panel" aria-label="Close">&times;</button>
+      <span class="detail-category-badge" id="detail-category"></span>
+      <h2 id="detail-title"></h2>
+      <p class="detail-hosted-by" id="detail-hosted-by"></p>
+    </div>
+    <div class="panel-body">
+      <div class="detail-info-grid">
+        <div class="detail-info-item" id="detail-datetime"></div>
+        <div class="detail-info-item" id="detail-location-info"></div>
+        <div class="detail-info-item" id="detail-distance"></div>
+        <div class="detail-info-item" id="detail-participants-info"></div>
+      </div>
+      <div class="detail-section">
+        <h3>About</h3>
+        <p id="detail-description"></p>
+      </div>
+      <div class="detail-section">
+        <div class="section-header">
+          <h3>Participants</h3>
+          <span id="detail-participant-count" class="badge"></span>
+        </div>
+        <div id="detail-participants" class="participant-avatars"></div>
+        <button id="btn-join" class="join-btn">Join Activity</button>
+      </div>
+      <div class="detail-section">
+        <div class="section-header">
+          <h3>Comments</h3>
+        </div>
+        <div id="detail-comments" class="comments-list"></div>
+        <div class="comment-input-row">
+          <input type="text" id="comment-input" placeholder="Add a comment..." maxlength="280">
+          <button id="btn-send-comment" class="send-comment-btn" aria-label="Send comment">
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== AUTH MODAL ===== -->
+  <div id="auth-modal" class="modal hidden">
+    <div class="modal-content auth-modal-content">
+      <div class="modal-icon">👋</div>
+      <h2>Welcome to NearMe</h2>
+
+      <!-- Sign Up Form -->
+      <div id="auth-signup" class="auth-form">
+        <p>Create an account to get started</p>
+        <input type="text" id="signup-username" placeholder="Username" maxlength="20" autocomplete="off">
+        <input type="email" id="signup-email" placeholder="Email" autocomplete="email">
+        <input type="password" id="signup-password" placeholder="Password (min 6 chars)" minlength="6" autocomplete="new-password">
+        <button id="btn-signup" class="submit-btn" disabled>Create Account</button>
+        <p class="auth-toggle">Already have an account? <button id="btn-show-signin" class="link-btn">Sign in</button></p>
+      </div>
+
+      <!-- Sign In Form -->
+      <div id="auth-signin" class="auth-form hidden">
+        <p>Sign in to continue</p>
+        <input type="email" id="signin-email" placeholder="Email" autocomplete="email">
+        <input type="password" id="signin-password" placeholder="Password" autocomplete="current-password">
+        <button id="btn-signin" class="submit-btn" disabled>Sign In</button>
+        <p class="auth-toggle">Don't have an account? <button id="btn-show-signup" class="link-btn">Sign up</button></p>
+      </div>
+
+      <p id="auth-error" class="auth-error hidden"></p>
+    </div>
+  </div>
+
+  <!-- ===== USER MENU ===== -->
+  <div id="user-menu" class="user-menu hidden">
+    <div class="user-menu-header">
+      <div class="user-menu-avatar" id="menu-avatar"></div>
+      <div class="user-menu-info">
+        <span class="user-menu-name" id="menu-username">User</span>
+        <span class="user-menu-email" id="menu-email">user@email.com</span>
+      </div>
+    </div>
+    <button id="btn-signout" class="user-menu-item signout-btn">
+      <span>🚪</span> Sign Out
+    </button>
+  </div>
+
+  <!-- ===== PIN MODE BANNER ===== -->
+  <div id="pin-mode-banner" class="hidden">
+    <p>📍 Tap on the map to place your activity</p>
+    <button id="btn-cancel-pin">Cancel</button>
+  </div>
+
+  <!-- ===== TOAST CONTAINER ===== -->
+  <div id="toast-container"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
